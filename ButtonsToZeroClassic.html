@@ -1,0 +1,129 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Buttons to Zero Classic</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% 20%,#27223f,transparent 68%),#10101d;color:#faf8ff;font:16px system-ui;display:grid;place-items:center;min-height:100svh;padding:20px}
+main{width:min(910px,100%);display:grid;grid-template-columns:36% 1fr;gap:7%;align-items:center}
+h1{font-size:clamp(46px,6vw,78px);line-height:.96;letter-spacing:-.07em;margin:22px 0;font-weight:900}em{color:#86f2cf;font-style:normal}
+p{color:#cbc7df;line-height:1.55}small,label{font:bold 12px monospace;letter-spacing:2px;color:#bcb7d5;text-transform:uppercase}
+button,select{font:inherit;font-weight:650;border:none;cursor:pointer;border-radius:13px;color:inherit;background:#322e49;padding:13px;touch-action:manipulation}
+button:hover,select:hover{filter:brightness(1.14)}:focus-visible{outline:3px solid white;outline-offset:3px}
+select,#fresh{width:100%;margin:8px 0 15px}#fresh,dialog button{background:#86f2cf;color:#132a2b}
+#help{background:none;padding:6px 0;color:#cdc5fb}
+#top,footer,#tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#top{margin:0 4px 16px}strong{font-size:26px;margin-left:9px;font-variant-numeric:tabular-nums}
+#grid{display:grid;gap:clamp(5px,1vw,12px);padding:3%;background:#0e0d1b;border:1px solid #3b3654;border-radius:24px;box-shadow:0 20px 55px #08071766;container-type:inline-size}
+.tile{aspect-ratio:1;padding:0;border-radius:20%;font:900 calc(43cqw / var(--n)) system-ui;color:#211c35;box-shadow:inset 0 -5px #0002,inset 0 2px #fff4;transition:background .13s,transform .13s;user-select:none}
+[data-v="0"]{background:#252339;color:#77728e;box-shadow:inset 0 3px #0002}
+[data-v="1"]{background:#86f2cf}[data-v="2"]{background:#bca6ff}[data-v="3"]{background:#ffad88}
+.tile:active{transform:translateY(3px)}.hint{outline:3px dashed white;outline-offset:2px}
+#tools{margin-top:18px}#tools button{flex:1;padding:13px 3px;font-size:14px}button:disabled{opacity:.45;cursor:default}
+#msg{text-align:center;color:#d6d0ed;font-size:14px;min-height:21px;margin:12px 0 0}
+dialog{border:1px solid #554d72;background:#211e35;color:white;border-radius:24px;padding:28px;width:min(400px,92%)}dialog::backdrop{background:#090718cc}dialog button{width:100%}h2{margin:0}#brand{display:flex;align-items:center;gap:12px}i{width:14px;height:14px;background:#86f2cf;border-radius:4px;box-shadow:18px 0 #bca6ff,36px 0 #ffad88;margin-right:38px}
+@media(max-width:700px){body{padding:16px}main{max-width:475px;display:block}h1{font-size:clamp(32px,9vw,46px);margin:0}#brand,section p,label{display:none}section{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;margin-bottom:18px}h1{grid-column:1/3}#help{position:absolute;top:0;right:0;font-size:13px}section{position:relative}select,#fresh{margin:0;padding:11px}strong{font-size:22px}#top{margin-bottom:10px}#tools{margin-top:12px}}
+@media(min-aspect-ratio: 3/2) and (max-height:650px){main{display:grid;grid-template-columns:1fr min(48vw,72vh);gap:5%;max-width:850px}section{display:block}#brand,section p,label{display:none}h1{font-size:7vh;margin-bottom:14px}#help{position:static}select,#fresh{margin:4px 0;padding:8px}#tools{margin-top:6px}#tools button{padding:6px 0}#top{margin:0 0 4px}strong{font-size:18px}#msg{margin:4px 0;font-size:12px;min-height:0}body{padding:6px}}
+</style>
+<style>
+#grid{--n:6;grid-template-columns:repeat(6,1fr)}
+nav,.links{display:flex;gap:5px;grid-column:1/-1}nav{background:#100f1e;border-radius:14px;padding:4px;margin-bottom:14px}
+nav button,.links button{font-size:14px;flex:1;padding:10px 3px;background:transparent;color:#cfc7eb}
+nav [aria-pressed=true]{background:#40385e;color:#fff;border-radius:10px}
+.links button:hover{text-decoration:underline}
+#context{font:600 14px system-ui;color:#bca6ff;letter-spacing:0;text-transform:none;display:block}
+#fresh{margin-bottom:4px}#top div{display:grid;text-align:center;gap:3px}strong{margin:0}#min{color:#86f2cf}
+#modal{max-height:90svh;overflow:auto}#modal button{margin-top:8px}#modal .alt{background:#39344f;color:white}
+.row{display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #ffffff19}
+#modal .row{font-size:15px}#modal p{white-space:pre-line}#grid .tile{min-width:0}
+@media(max-width:700px){section{gap:6px;margin-bottom:6px}nav{margin:3px 0}#context{grid-column:1/-1;text-align:center}#fresh{margin:0}#help{position:static}small{font-size:10px}#top div{gap:0}.links button{padding:6px}body{padding:10px}}
+@media(min-aspect-ratio:3/2) and (max-height:650px){section{display:block}nav{margin-bottom:4px}.links button,nav button{padding:6px}#context{text-align:left}}
+</style>
+<style>@media(max-width:700px) and (max-height:750px) and (orientation:portrait){#grid{width:min(100%,calc(100svh - 365px));min-width:280px;margin:auto}#top{margin-bottom:4px}#tools{margin-top:7px}}</style><main><section><small id=brand><i></i>Number puzzle</small><h1>Buttons <em>to Zero</em></h1><p>Turn every button to zero in as few moves as possible.</p>
+<nav><button>Classic</button><button>Packs</button><button>Daily</button></nav>
+<label id=context for=level>Difficulty</label><select aria-label=Difficulty id=level></select><button id=fresh>New puzzle</button>
+<div class=links><button id=help>How to play</button><button id=records>Best scores</button></div></section>
+<div><div id=top><div><small>Moves</small><strong id=count>0</strong></div><div><small>Minimum</small><strong id=min></strong></div><div><small>Best</small><strong id=best>&ndash;</strong></div></div>
+<div id=grid></div><div id=tools><button id=undo>&#8630; Undo</button><button id=restart>Restart</button><button id=hint>Hint +6</button></div><div id=msg role=status></div></div></main>
+<dialog id=modal><h2></h2><p></p><div id=extra></div><div id=actions></div></dialog>
+<script>
+const $=id=>document.getElementById(id),grid=$('grid'),level=$('level'),modal=$('modal'),tabs=[...document.querySelectorAll('nav button')]
+const names='Obvious Basic Simple Easy Average Tough Hard Painful Insane'.split(' ')
+names.forEach((name,i)=>level.add(new Option(name,i)))
+let mode=0,d=0,number=0,key,date,start,plan,board,stack,moves,marked,won,scores={},offline=false
+const storageKey='btz.classic.v1'
+try{scores=JSON.parse(localStorage.getItem(storageKey))||{}}catch{offline=true}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(scores))}catch{offline=true}}
+function cross(i){return [i,i>=6?i-6:-1,i<30?i+6:-1,i%6?i-1:-1,i%6<5?i+1:-1].filter(x=>x>=0)}
+// Deterministic puzzle packs and date seeds.
+function seeded(s){let a=17;for(let c of s)a=(Math.imul(a,31)+c.charCodeAt(0))>>>0
+ return ()=>{a=(Math.imul(1664525,a)+1013904223)>>>0;return a/4294967296}}
+function generate(r,depth){
+ const taps=Array(36).fill(0)
+ for(let step=0;step<depth;){const i=Math.floor(r()*36);if(taps[i]<3){taps[i]++;step++}}
+ return taps
+}
+// A 6x6 cross board has no nonzero null pattern mod 2 (check all 64 first rows).
+// Thus any null pattern mod 4 is even, and halving gives a null pattern mod 2.
+// The unique remaining tap counts in 0..3 therefore minimize total taps.
+function shift(i,k){for(const j of cross(i))board[j]=(board[j]+k)%4;plan[i]=(plan[i]+k)%4}
+function draw(message=''){
+ grid.childNodes.forEach((b,i)=>{
+ b.textContent=b.dataset.v=board[i];b.classList.toggle('hint',marked===i)
+ b.setAttribute('aria-label','Row '+(1+Math.floor(i/6))+', column '+(i%6+1)+', value '+board[i]+(marked===i?', suggested move':''))})
+ $('count').textContent=moves;$('best').textContent=scores[key]??'\u2013';$('undo').disabled=!stack.length||won;$('hint').disabled=won||marked>=0
+ $('msg').textContent=message||(offline?'Scores available for this session only.':'')
+ $('context').textContent=mode===0?'Difficulty':mode===1?'Puzzle '+(number+1)+' of 10  \u00b7  '+completed(d)+'/10 solved':date
+}
+function completed(l){return Array.from({length:10},(_,i)=>scores['pack:'+l+':'+i]).filter(Boolean).length}
+function show(title,body,...actions){
+ modal.querySelector('h2').textContent=title;modal.querySelector('p').textContent=body
+ $('extra').replaceChildren();$('actions').replaceChildren()
+ actions.forEach(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;if(i)b.className='alt';b.onclick=()=>{modal.close();if(fn)fn()};$('actions').append(b)})
+ modal.showModal()
+}
+function play(i){
+ if(won)return
+ marked=-1;stack.push(i);moves++;shift(i,3)
+ won=board.every(v=>!v)
+ if(won){
+ const record=!scores[key]||moves<scores[key]
+ if(record){scores[key]=moves;save()}
+ const last=mode===1&&number===9&&d===8
+ show(moves===3*(d+1)?'Perfect!':'All zeros!',names[d]+' solved in '+moves+' moves. Minimum '+3*(d+1)+'.'+(record?' New best!':'')+(mode===1?'\n'+completed(d)+' of 10 solved in this pack.':''),
+ [mode===2||last?'Play Classic':mode===1&&number===9?'Next pack':'Next puzzle',()=>{
+ if(mode===2||last)return switchMode(0)
+ if(mode===1&&++number===10){number=0;d++}fresh()}],['Replay',reset])}
+ draw(won?'Solved!':'')
+}
+function reset(){
+ plan=start.slice();board=Array(36).fill(0)
+ plan.forEach((v,i)=>cross(i).forEach(j=>board[j]=(board[j]+v)%4))
+ moves=0;stack=[];marked=-1;won=false;draw()
+}
+function today(){let t=new Date();return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-')}
+function fresh(){
+ date=today()
+ if(mode===2)d=Math.floor(Date.UTC(...date.split('-').map((v,i)=>+v-(i===1?1:0)))/86400000)%9
+ level.value=d;level.disabled=mode===2
+ tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===mode))
+ key=mode===0?'classic:'+d:mode===1?'pack:'+d+':'+number:'day:'+date
+ $('fresh').textContent=['New puzzle','Choose puzzle','Replay daily'][mode]
+ $('min').textContent=3*(d+1)
+ start=generate(mode?seeded(key):Math.random,3*(d+1));reset()
+}
+function switchMode(m){mode=m;number=0;fresh()}
+tabs.forEach((t,i)=>t.onclick=()=>{if(i!==mode)switchMode(i)})
+function choose(){
+ show(names[d]+' pack',completed(d)+' of 10 solved. Choose a puzzle.',['Close'])
+ for(let i=0;i<10;i++){let b=document.createElement('button'),v=scores['pack:'+d+':'+i];b.className='alt row';b.textContent='Puzzle '+(i+1)+(v?'  \u2713  '+v+' moves':'');b.onclick=()=>{modal.close();number=i;fresh()};$('extra').append(b)}
+}
+$('records').onclick=()=>{
+ show('Best scores','Classic best moves and pack progress.'+(offline?' Session only.':''),['Close'],['Reset scores',()=>show('Reset scores?','This clears all classic records, daily results and pack progress on this device.',['Cancel'],['Clear all scores',()=>{scores={};save();draw('Scores reset.')}])])
+ names.forEach((name,i)=>{let row=document.createElement('div');row.className='row';for(let v of [name,(scores['classic:'+i]??'\u2013')+' moves',completed(i)+'/10']){let span=document.createElement('span');span.textContent=v;row.append(span)}$('extra').append(row)})
+ let daily=document.createElement('p');daily.textContent='Today: '+(scores['day:'+today()]?scores['day:'+today()]+' moves':'Unsolved');$('extra').append(daily)
+}
+$('undo').onclick=()=>{if(stack.length&&!won){shift(stack.pop(),1);moves--;marked=-1;draw()}}
+$('hint').onclick=()=>{let r=Math.floor(Math.random()*plan.reduce((a,b)=>a+b,0));marked=plan.findIndex(v=>(r-=v)<0);moves+=6;draw('Tap the outlined button. Six moves added.')}
+$('restart').onclick=reset;$('fresh').onclick=()=>mode===1?choose():fresh()
+level.onchange=()=>{d=+level.value;number=0;fresh()}
+$('help').onclick=()=>show('How to play','Tap a button to lower it and its neighbours above, below, left and right by one. Values cycle 3 \u2192 2 \u2192 1 \u2192 0 \u2192 3. Clear the board at the minimum score for Perfect!\n\nHints add six moves. Undo reverses a tap. Restart clears your score for this attempt.\n\nClassic gives you unlimited puzzles. Packs contain ten fixed puzzles per difficulty. Daily changes with the local date. Changing modes or puzzles starts a fresh attempt.',['Got it'])
+for(let i=0;i<36;i++){let b=document.createElement('button');b.className='tile';b.onclick=()=>play(i);grid.append(b)}
+fresh()
+</script></html>

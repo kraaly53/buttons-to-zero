@@ -1,0 +1,77 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Buttons to Zero</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% 20%,#27223f,transparent 68%),#10101d;color:#faf8ff;font:16px system-ui;display:grid;place-items:center;min-height:100svh;padding:20px}
+main{width:min(910px,100%);display:grid;grid-template-columns:36% 1fr;gap:7%;align-items:center}
+h1{font-size:clamp(46px,6vw,78px);line-height:.96;letter-spacing:-.07em;margin:22px 0;font-weight:900}em{color:#86f2cf;font-style:normal}
+p{color:#cbc7df;line-height:1.55}small,label{font:bold 12px monospace;letter-spacing:2px;color:#bcb7d5;text-transform:uppercase}
+button,select{font:inherit;font-weight:650;border:none;cursor:pointer;border-radius:13px;color:inherit;background:#322e49;padding:13px;touch-action:manipulation}
+button:hover,select:hover{filter:brightness(1.14)}:focus-visible{outline:3px solid white;outline-offset:3px}
+select,#fresh{width:100%;margin:8px 0 15px}#fresh,dialog button{background:#86f2cf;color:#132a2b}
+#help{background:none;padding:6px 0;color:#cdc5fb}
+#top,footer,#tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#top{margin:0 4px 16px}strong{font-size:26px;margin-left:9px;font-variant-numeric:tabular-nums}
+#grid{display:grid;gap:clamp(5px,1vw,12px);padding:3%;background:#0e0d1b;border:1px solid #3b3654;border-radius:24px;box-shadow:0 20px 55px #08071766;container-type:inline-size}
+.tile{aspect-ratio:1;padding:0;border-radius:20%;font:900 calc(43cqw / var(--n)) system-ui;color:#211c35;box-shadow:inset 0 -5px #0002,inset 0 2px #fff4;transition:background .13s,transform .13s;user-select:none}
+[data-v="0"]{background:#252339;color:#77728e;box-shadow:inset 0 3px #0002}
+[data-v="1"]{background:#86f2cf}[data-v="2"]{background:#bca6ff}[data-v="3"]{background:#ffad88}
+.tile:active{transform:translateY(3px)}.hint{outline:3px dashed white;outline-offset:2px}
+#tools{margin-top:18px}#tools button{flex:1;padding:13px 3px;font-size:14px}button:disabled{opacity:.45;cursor:default}
+#msg{text-align:center;color:#d6d0ed;font-size:14px;min-height:21px;margin:12px 0 0}
+dialog{border:1px solid #554d72;background:#211e35;color:white;border-radius:24px;padding:28px;width:min(400px,92%)}dialog::backdrop{background:#090718cc}dialog button{width:100%}h2{margin:0}#brand{display:flex;align-items:center;gap:12px}i{width:14px;height:14px;background:#86f2cf;border-radius:4px;box-shadow:18px 0 #bca6ff,36px 0 #ffad88;margin-right:38px}
+@media(max-width:700px){body{padding:16px}main{max-width:475px;display:block}h1{font-size:clamp(32px,9vw,46px);margin:0}#brand,section p,label{display:none}section{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;margin-bottom:18px}h1{grid-column:1/3}#help{position:absolute;top:0;right:0;font-size:13px}section{position:relative}select,#fresh{margin:0;padding:11px}strong{font-size:22px}#top{margin-bottom:10px}#tools{margin-top:12px}}
+@media(min-aspect-ratio: 3/2) and (max-height:650px){main{display:grid;grid-template-columns:1fr min(48vw,76vh);gap:5%;max-width:850px}section{display:block}#brand,section p,label{display:none}h1{font-size:7vh;margin-bottom:14px}#help{position:static}select,#fresh{margin:4px 0;padding:8px}#tools{margin-top:6px}#tools button{padding:6px 0}#top{margin:0 0 4px}strong{font-size:18px}#msg{margin:4px 0;font-size:12px;min-height:0}body{padding:6px}}
+</style>
+<main><section><small id=brand><i></i>Number puzzle</small><h1>Buttons <em>to Zero</em></h1><p>Turn every button to zero in as few moves as possible.</p>
+<label for=level>Difficulty</label><select aria-label=Difficulty id=level></select><button id=fresh>New puzzle</button><button id=help>How to play</button></section>
+<div><div id=top><div><small>Moves</small><strong id=count>0</strong></div><div><small>Best</small><strong id=best>–</strong></div></div>
+<div id=grid></div><div id=tools><button id=undo>↶ Undo</button><button id=restart>Restart</button><button id=hint>Hint +6</button></div><div id=msg role=status></div></div></main>
+<dialog id=modal><h2></h2><p></p><button></button></dialog>
+<script>
+const $=id=>document.getElementById(id), grid=$('grid'), level=$('level'), modal=$('modal')
+const names='Obvious Basic Simple Easy Average Tough Hard Painful Insane'.split(' ')
+names.forEach((name,i)=>level.add(new Option(name,i)))
+let n,d,start,plan,board,historyList,moves,marked,won,scores={}
+try{scores=JSON.parse(localStorage.btzScores||'{}')}catch{}
+function cross(i){return [i,i>=n?i-n:-1,i+n<n*n?i+n:-1,i%n?i-1:-1,(i+1)%n?i+1:-1].filter(x=>x>=0)}
+function shift(i,k){for(const j of cross(i))board[j]=(board[j]+k)%4;plan[i]=(plan[i]+k)%4}
+function draw(message=''){
+ grid.childNodes.forEach((b,i)=>{
+ b.textContent=b.dataset.v=board[i];b.classList.toggle('hint',marked===i)
+ b.setAttribute('aria-label','Row '+(1+Math.floor(i/n))+', column '+(i%n+1)+', value '+board[i]+(marked===i?', suggested move':''))})
+ $('count').textContent=moves;$('best').textContent=scores[d]??'–';$('undo').disabled=!historyList.length||won;$('hint').disabled=won||marked>=0;$('msg').textContent=message
+}
+function show(title,body,label,fn){
+ modal.querySelector('h2').textContent=title;modal.querySelector('p').textContent=body
+ const b=modal.querySelector('button');b.textContent=label;b.onclick=()=>{modal.close();if(fn)fn()};modal.showModal()
+}
+function play(i){
+ if(won)return
+ marked=-1;historyList.push(i);moves++;shift(i,3)
+ won=board.every(v=>!v)
+ if(won){
+ const record=!scores[d]||moves<scores[d]
+ if(record){scores[d]=moves;try{localStorage.btzScores=JSON.stringify(scores)}catch{}}
+ show('All zeros!',names[d]+' solved in '+moves+' move'+(moves===1?'':'s')+'.'+(record?' New personal best!':''),'Next puzzle',fresh)}
+ draw(won?'Solved!':'')
+}
+function reset(){
+ plan=start.slice();board=Array(n*n).fill(0)
+ plan.forEach((v,i)=>cross(i).forEach(j=>board[j]=(board[j]+v)%4))
+ moves=0;historyList=[];marked=-1;won=false;draw()
+}
+function fresh(){
+ d=+level.value;n=[3,3,4,4,5,5,6,6,7][d]
+ grid.style.setProperty('--n',n);grid.style.gridTemplateColumns='repeat('+n+',1fr)';grid.replaceChildren()
+ for(let i=0;i<n*n;i++){let b=document.createElement('button');b.className='tile';b.onclick=()=>play(i);grid.append(b)}
+ do{
+ start=Array(n*n).fill(0)
+ for(let k=0;k<[1,2,3,5,8,13,20,30,48][d];k++){let i;do{i=Math.floor(Math.random()*n*n)}while(start[i]>=(d<3?1:3));start[i]++}
+ reset()
+ }while(board.every(v=>!v))
+}
+$('undo').onclick=()=>{if(historyList.length&&!won){shift(historyList.pop(),1);moves--;marked=-1;draw()}}
+$('hint').onclick=()=>{marked=plan.findIndex(v=>v>0);moves+=6;draw('Tap the outlined button. Six moves added.')}
+$('restart').onclick=reset;$('fresh').onclick=level.onchange=fresh
+$('help').onclick=()=>show('How to play','Tap a button to lower it and its neighbours above, below, left and right by one. The numbers cycle 3 → 2 → 1 → 0 → 3. Get every button to zero in as few moves as possible. A hint highlights one move and adds six to your score. Undo reverses a tap. Restart resets the same puzzle.','Got it')
+level.value=4;fresh()
+</script></html>
