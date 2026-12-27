@@ -50,6 +50,26 @@ let mode=0,d=0,number=0,key,date,start,plan,board,stack,moves,marked,won,scores=
 const storageKey='btz.classic.v1'
 try{scores=JSON.parse(localStorage.getItem(storageKey))||{}}catch{offline=true}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(scores))}catch{offline=true}}
+// Unfinished boards live apart from scores: {mode, places:[{d,number}], boards:{key:{start,stack,moves,marked}}}.
+const boardsKey='btz.boards.v1'
+let boards={},places=[]
+const whole=(v,low,high)=>Number.isInteger(v)&&v>=low&&v<=high
+try{
+ const saved=JSON.parse(localStorage.getItem(boardsKey))||{}
+ if(whole(saved.mode,0,2))mode=saved.mode
+ if(Array.isArray(saved.places))places=saved.places.map(p=>p&&whole(p.d,0,8)&&whole(p.number,0,9)?p:null)
+ if(saved.boards&&typeof saved.boards==='object')boards=saved.boards
+}catch{}
+function keep(){
+ // Classic boards are random, so even an untouched one is kept. Seeded boards need saving only once played.
+ if(won||mode&&!moves)delete boards[key]
+ else boards[key]={start:mode?undefined:start,stack,moves,marked}
+ try{localStorage.setItem(boardsKey,JSON.stringify({mode,places,boards}))}catch{}
+}
+function usable(b){
+ return b&&Array.isArray(b.stack)&&b.stack.every(i=>whole(i,0,35))&&Number.isInteger(b.moves)&&b.moves>=b.stack.length&&(b.moves-b.stack.length)%6===0&&
+ (mode>0||Array.isArray(b.start)&&b.start.length===36&&b.start.every(v=>whole(v,0,3))&&b.start.reduce((x,y)=>x+y,0)===3*(d+1))
+}
 function cross(i){return [i,i>=6?i-6:-1,i<30?i+6:-1,i%6?i-1:-1,i%6<5?i+1:-1].filter(x=>x>=0)}
 // Deterministic puzzle packs and date seeds.
 function seeded(s){let a=17;for(let c of s)a=(Math.imul(a,31)+c.charCodeAt(0))>>>0
@@ -69,6 +89,7 @@ function draw(message=''){
  b.setAttribute('aria-label','Row '+(1+Math.floor(i/6))+', column '+(i%6+1)+', value '+board[i]+(marked===i?', suggested move':''))})
  $('count').textContent=moves;$('best').textContent=scores[key]??'\u2013';$('undo').disabled=!stack.length||won;$('hint').disabled=won||marked>=0
  $('msg').textContent=message||(offline?'Scores available for this session only.':'')
+ keep()
  $('context').textContent=mode===0?'Difficulty':mode===1?'Puzzle '+(number+1)+' of 10  \u00b7  '+completed(d)+'/10 solved':date
 }
 function completed(l){return Array.from({length:10},(_,i)=>scores['pack:'+l+':'+i]).filter(Boolean).length}
@@ -89,16 +110,22 @@ function play(i){
  show(moves===3*(d+1)?'Perfect!':'All zeros!',names[d]+' solved in '+moves+' moves. Minimum '+3*(d+1)+'.'+(record?' New best!':'')+(mode===1?'\n'+completed(d)+' of 10 solved in this pack.':''),
  [mode===2||last?'Play Classic':mode===1&&number===9?'Next pack':'Next puzzle',()=>{
  if(mode===2||last)return switchMode(0)
- if(mode===1&&++number===10){number=0;d++}fresh()}],['Replay',reset])}
+ if(mode===1&&++number===10){number=0;d++}fresh()}],['Replay',()=>reset()])}
  draw(won?'Solved!':'')
 }
-function reset(){
+function reset(saved){
  plan=start.slice();board=Array(36).fill(0)
  plan.forEach((v,i)=>cross(i).forEach(j=>board[j]=(board[j]+v)%4))
- moves=0;stack=[];marked=-1;won=false;draw()
+ moves=0;stack=[];marked=-1;won=false
+ if(saved){
+ saved.stack.forEach(i=>shift(i,3));stack=saved.stack.slice();moves=saved.moves
+ if(plan[saved.marked])marked=saved.marked
+ }
+ draw(moves?'Welcome back. Your unfinished board is restored.':'')
 }
 function today(){let t=new Date();return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-')}
-function fresh(){
+// Resumes the unfinished board for this key unless a restart is asked for.
+function fresh(restart=false){
  date=today()
  if(mode===2)d=Math.floor(Date.UTC(...date.split('-').map((v,i)=>+v-(i===1?1:0)))/86400000)%9
  level.value=d;level.disabled=mode===2
@@ -106,13 +133,18 @@ function fresh(){
  key=mode===0?'classic:'+d:mode===1?'pack:'+d+':'+number:'day:'+date
  $('fresh').textContent=['New puzzle','Choose puzzle','Replay daily'][mode]
  $('min').textContent=3*(d+1)
- start=generate(mode?seeded(key):Math.random,3*(d+1));reset()
+ places[mode]={d,number}
+ for(const k in boards)if(k.startsWith('day:')&&k!=='day:'+date)delete boards[k]
+ let saved=!restart&&usable(boards[key])?boards[key]:null
+ start=saved&&!mode?saved.start:generate(mode?seeded(key):Math.random,3*(d+1));reset(saved)
+ // A damaged save could describe an already solved board.
+ if(board.every(v=>!v))fresh(true)
 }
-function switchMode(m){mode=m;number=0;fresh()}
+function switchMode(m){mode=m;({d,number}=places[m]||{d,number:0});fresh()}
 tabs.forEach((t,i)=>t.onclick=()=>{if(i!==mode)switchMode(i)})
 function choose(){
  show(names[d]+' pack',completed(d)+' of 10 solved. Choose a puzzle.',['Close'])
- for(let i=0;i<10;i++){let b=document.createElement('button'),v=scores['pack:'+d+':'+i];b.className='alt row';b.textContent='Puzzle '+(i+1)+(v?'  \u2713  '+v+' moves':'');b.onclick=()=>{modal.close();number=i;fresh()};$('extra').append(b)}
+ for(let i=0;i<10;i++){let b=document.createElement('button'),v=scores['pack:'+d+':'+i];b.className='alt row';b.textContent='Puzzle '+(i+1)+(v?'  \u2713  '+v+' moves':'')+(boards['pack:'+d+':'+i]?'  \u00b7  In progress':'');b.onclick=()=>{modal.close();number=i;fresh()};$('extra').append(b)}
 }
 $('records').onclick=()=>{
  show('Best scores','Classic best moves and pack progress.'+(offline?' Session only.':''),['Close'],['Reset scores',()=>show('Reset scores?','This clears all classic records, daily results and pack progress on this device.',['Cancel'],['Clear all scores',()=>{scores={};save();draw('Scores reset.')}])])
@@ -121,9 +153,9 @@ $('records').onclick=()=>{
 }
 $('undo').onclick=()=>{if(stack.length&&!won){shift(stack.pop(),1);moves--;marked=-1;draw()}}
 $('hint').onclick=()=>{let r=Math.floor(Math.random()*plan.reduce((a,b)=>a+b,0));marked=plan.findIndex(v=>(r-=v)<0);moves+=6;draw('Tap the outlined button. Six moves added.')}
-$('restart').onclick=reset;$('fresh').onclick=()=>mode===1?choose():fresh()
+$('restart').onclick=()=>reset();$('fresh').onclick=()=>mode===1?choose():fresh(true)
 level.onchange=()=>{d=+level.value;number=0;fresh()}
-$('help').onclick=()=>show('How to play','Tap a button to lower it and its neighbours above, below, left and right by one. Values cycle 3 \u2192 2 \u2192 1 \u2192 0 \u2192 3. Clear the board at the minimum score for Perfect!\n\nHints add six moves. Undo reverses a tap. Restart clears your score for this attempt.\n\nClassic gives you unlimited puzzles. Packs contain ten fixed puzzles per difficulty. Daily changes with the local date. Changing modes or puzzles starts a fresh attempt.',['Got it'])
+$('help').onclick=()=>show('How to play','Tap a button to lower it and its neighbours above, below, left and right by one. Values cycle 3 \u2192 2 \u2192 1 \u2192 0 \u2192 3. Clear the board at the minimum score for Perfect!\n\nHints add six moves. Undo reverses a tap. Restart clears your score for this attempt.\n\nClassic gives you unlimited puzzles. Packs contain ten fixed puzzles per difficulty. Daily changes with the local date. Unfinished boards are saved on this device, so you can switch modes or come back later. New puzzle replaces the current Classic board, and an unfinished Daily ends when the date changes.',['Got it'])
 for(let i=0;i<36;i++){let b=document.createElement('button');b.className='tile';b.onclick=()=>play(i);grid.append(b)}
-fresh()
+switchMode(mode)
 </script></html>
