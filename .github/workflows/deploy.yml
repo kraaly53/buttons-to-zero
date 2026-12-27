@@ -20,10 +20,11 @@ jobs:
     - name: Get latest code
       uses: actions/checkout@v4
 
-    # Stamp this commit onto the CSS/JS links so browsers fetch the new files
-    # instead of showing an old cached copy after a deploy
-    - name: Cache-bust asset links
-      run: sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g" index.html
+    # Publish only the game. Notes, tests and the prototype stay off the website
+    - name: Prepare site
+      run: |
+        mkdir site
+        cp ButtonsToZeroClassic.html site/index.html
 
     - name: Sync files to server
       uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -31,13 +32,8 @@ jobs:
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
-        server-dir: /ordinaryspoon.com/playground/btz
+        local-dir: ./site/
+        server-dir: /ordinaryspoon.com/playground/btz/
         port: 21
         protocol: ftp
         timeout: 60000
-        exclude: |
-          **/.git*
-          **/.git*/**
-          .claude/**
-          README.md
-          **/README.md
