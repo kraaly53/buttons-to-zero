@@ -1,90 +1,141 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Buttons to Zero Classic</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#10101d"><title>Buttons to Zero</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% 20%,#27223f,transparent 68%),#10101d;color:#faf8ff;font:16px system-ui;display:grid;place-items:center;min-height:100svh;padding:20px}
-main{width:min(910px,100%);display:grid;grid-template-columns:36% 1fr;gap:7%;align-items:center}
-h1{font-size:clamp(46px,6vw,78px);line-height:.96;letter-spacing:-.07em;margin:22px 0;font-weight:900}em{color:#86f2cf;font-style:normal}
-p{color:#cbc7df;line-height:1.55}small,label{font:bold 12px monospace;letter-spacing:2px;color:#bcb7d5;text-transform:uppercase}
-button,select{font:inherit;font-weight:650;border:none;cursor:pointer;border-radius:13px;color:inherit;background:#322e49;padding:13px;touch-action:manipulation}
-button:hover,select:hover{filter:brightness(1.14)}:focus-visible{outline:3px solid white;outline-offset:3px}
-select,#fresh{width:100%;margin:8px 0 15px}#fresh,dialog button{background:#86f2cf;color:#132a2b}
-#help{background:none;padding:6px 0;color:#cdc5fb}
-#top,footer,#tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#top{margin:0 4px 16px}strong{font-size:26px;margin-left:9px;font-variant-numeric:tabular-nums}
-#grid{display:grid;gap:clamp(5px,1vw,12px);padding:3%;background:#0e0d1b;border:1px solid #3b3654;border-radius:24px;box-shadow:0 20px 55px #08071766;container-type:inline-size}
-.tile{aspect-ratio:1;padding:0;border-radius:20%;font:900 calc(43cqw / var(--n)) system-ui;color:#211c35;box-shadow:inset 0 -5px #0002,inset 0 2px #fff4;transition:background .13s,transform .13s;user-select:none}
-[data-v="0"]{background:#252339;color:#77728e;box-shadow:inset 0 3px #0002}
-[data-v="1"]{background:#86f2cf}[data-v="2"]{background:#bca6ff}[data-v="3"]{background:#ffad88}
-.tile:active{transform:translateY(3px)}.hint{outline:3px dashed white;outline-offset:2px}
-#tools{margin-top:18px}#tools button{flex:1;padding:13px 3px;font-size:14px}button:disabled{opacity:.45;cursor:default}
-#msg{text-align:center;color:#d6d0ed;font-size:14px;min-height:21px;margin:12px 0 0}
-dialog{border:1px solid #554d72;background:#211e35;color:white;border-radius:24px;padding:28px;width:min(400px,92%)}dialog::backdrop{background:#090718cc}dialog button{width:100%}h2{margin:0}#brand{display:flex;align-items:center;gap:12px}i{width:14px;height:14px;background:#86f2cf;border-radius:4px;box-shadow:18px 0 #bca6ff,36px 0 #ffad88;margin-right:38px}
-@media(max-width:700px){body{padding:16px}main{max-width:475px;display:block}h1{font-size:clamp(32px,9vw,46px);margin:0}#brand,section p,label{display:none}section{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;margin-bottom:18px}h1{grid-column:1/3}#help{position:absolute;top:0;right:0;font-size:13px}section{position:relative}select,#fresh{margin:0;padding:11px}strong{font-size:22px}#top{margin-bottom:10px}#tools{margin-top:12px}}
-@media(min-aspect-ratio: 3/2) and (max-height:650px){main{display:grid;grid-template-columns:1fr min(48vw,72vh);gap:5%;max-width:850px}section{display:block}#brand,section p,label{display:none}h1{font-size:7vh;margin-bottom:14px}#help{position:static}select,#fresh{margin:4px 0;padding:8px}#tools{margin-top:6px}#tools button{padding:6px 0}#top{margin:0 0 4px}strong{font-size:18px}#msg{margin:4px 0;font-size:12px;min-height:0}body{padding:6px}}
+:root{--ink:#faf8ff;--soft:#cbc7df;--dim:#a9a4c4;--card:#262339;--raised:#322e49;--line:#3b3654;--mint:#86f2cf;--violet:#bca6ff;--peach:#ffad88;--dark:#1b1a2e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 60% 20%,#27223f,transparent 68%) fixed,#10101d;color:var(--ink);font:16px/1.4 system-ui;min-height:100svh;padding:10px}
+h1,h2,h3,p{margin:0}h2:focus{outline:none}
+button{font:inherit;font-weight:650;border:0;cursor:pointer;border-radius:13px;color:inherit;background:var(--raised);padding:11px;min-height:44px;touch-action:manipulation}
+button:hover{filter:brightness(1.14)}button:disabled{opacity:.45;cursor:default;filter:none}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.primary{background:var(--mint);color:#132a2b}.danger{color:var(--peach)}
+.screen{max-width:480px;margin:auto}
+.bar{display:flex;align-items:center;gap:10px;min-height:48px}.bar h2{font-size:19px;line-height:1.2}.bar div{flex:1;min-width:0}
+.bar button{background:none;width:44px;padding:0;display:grid;place-items:center;flex:none}.bar p{font-size:14px;color:var(--violet)}
+/* Home */
+#home{min-height:calc(100svh - 20px);display:flex;flex-direction:column;justify-content:center;gap:16px}
+h1{font-size:clamp(34px,10vw,54px);line-height:1;letter-spacing:-.05em;font-weight:900}h1 em{color:var(--mint);font-style:normal;white-space:nowrap}
+.stack{display:grid;gap:8px}.label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--dim)}.label b{color:var(--ink);font-size:16px}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#levels button{padding:4px;line-height:1.15;font-size:15px;background:var(--card);color:var(--soft)}#levels small{display:block;font-size:12px;font-weight:500;color:var(--dim)}
+#levels [aria-checked=true]{background:var(--violet);color:var(--dark)}#levels [aria-checked=true] small{color:var(--dark)}
+.card{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:9px 12px;background:var(--card);line-height:1.25}
+.card i{flex:none;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font:900 19px system-ui;color:var(--dark);background:var(--mint);box-shadow:inset 0 -4px #0002}
+.card span{flex:1;min-width:0}.card small{display:block;font-size:13px;font-weight:500;color:var(--soft);margin-top:1px}
+#go1 i{background:var(--violet)}#go2 i{background:var(--peach)}
+#resume{background:var(--mint);color:#132a2b}#resume small{color:#21494a}#resume i{background:#132a2b;color:var(--mint);box-shadow:none}
+#menu{display:flex;gap:6px}#menu button{flex:1;background:none;color:var(--soft);font-size:14px;padding:6px 2px;display:grid;justify-items:center;gap:3px}
+/* Game */
+#play{--board:min(100vw - 20px,100svh - 216px,560px);max-width:560px;min-height:calc(100svh - 20px);display:flex;flex-direction:column}
+#table{margin:auto;width:100%}
+#top{display:flex;justify-content:space-between;width:var(--board);margin:0 auto 6px;padding:0 6px}#top div{display:grid;text-align:center;line-height:1.15}#top small{font-size:13px;color:var(--dim)}
+#top strong{font-size:23px;font-variant-numeric:tabular-nums}#min{color:var(--mint)}
+#grid{--gap:clamp(4px,calc(var(--board)*.016),9px);display:grid;grid-template-columns:repeat(6,1fr);gap:var(--gap);padding:var(--gap);width:var(--board);margin:auto;background:#0e0d1b;border:1px solid var(--line);border-radius:18px;container-type:inline-size}
+.tile{aspect-ratio:1;min-width:0;min-height:0;padding:0;border-radius:20%;font:900 7.2cqw system-ui;color:#211c35;box-shadow:inset 0 -5px #0002,inset 0 2px #fff4;transition:background .13s,transform .13s;user-select:none}
+[data-v="0"]{background:#252339;color:#8883a0;box-shadow:inset 0 3px #0002}[data-v="1"]{background:var(--mint)}[data-v="2"]{background:var(--violet)}[data-v="3"]{background:var(--peach)}
+.tile:active{transform:translateY(3px)}.hint{outline:3px dashed white;outline-offset:0}
+#tools{display:flex;gap:6px;width:var(--board);margin:8px auto 0}#tools button{flex:1;padding:0 2px;font-size:14px;white-space:nowrap}
+#msg{text-align:center;color:var(--soft);font-size:13px;line-height:1.25;min-height:33px;padding-top:6px}
+/* Packs, stats, help and settings */
+.page{padding-bottom:24px}.page .bar{margin-bottom:12px}.page h3{font-size:16px;margin:22px 0 8px}.page>p,.page li{color:var(--soft)}.page>p+p{margin-top:8px}
+#puzzles{display:grid;grid-template-columns:1fr 1fr;gap:8px}#puzzles i{background:var(--raised);color:var(--ink)}#puzzles .done i{background:var(--mint);color:var(--dark)}#puzzles .open i{background:var(--peach);color:var(--dark)}
+#totals{display:grid;grid-template-columns:1fr 1fr;gap:8px}#totals div{background:var(--card);border-radius:13px;padding:12px}#totals strong{display:block;font-size:25px;line-height:1.15}#totals span{font-size:14px;color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:8px 4px;text-align:right;border-bottom:1px solid #ffffff19}th:first-child,td:first-child{text-align:left}thead th{font-size:13px;color:var(--dim);font-weight:600}tbody th{font-weight:600}
+.demo{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0}.demo div{display:grid;grid-template-columns:repeat(3,38px);gap:4px}.demo b{height:38px;border-radius:9px;display:grid;place-items:center;font-weight:900}.demo b:not([data-v="0"]){color:#211c35}.demo .hint{outline-width:2px}
+ul{margin:0;padding-left:20px}li+li{margin-top:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #ffffff19}.row small{display:block;color:var(--soft);font-size:14px}.row input{width:24px;height:24px;accent-color:var(--mint);flex:none}label.row{cursor:pointer}
+.row button{flex:none}
+dialog{border:1px solid #554d72;background:#211e35;color:white;border-radius:22px;padding:24px;width:min(380px,92%);max-height:90svh;overflow:auto}dialog::backdrop{background:#090718cc}
+dialog p{white-space:pre-line;color:var(--soft);margin:8px 0 14px}dialog button{width:100%;margin-top:8px}dialog .alt{background:#39344f;color:white}
+@media(max-width:480px) and (max-height:700px){#home{gap:10px}h1{font-size:32px}.stack{gap:6px}.card{padding:6px 10px}}
+/* Wide screens: controls sit beside the board, and Home splits in two. */
+@media(min-aspect-ratio:6/5){
+#play{--board:min(100svh - 20px,54vw,580px);max-width:980px;display:grid;grid-template-columns:minmax(0,1fr) var(--board);grid-template-rows:1fr repeat(4,auto) 1fr;gap:0 clamp(14px,4vw,56px)}
+#table{display:contents}#play .bar{grid-area:2/1}#top{grid-area:3/1;width:100%;margin:clamp(8px,4svh,30px) 0}#tools{grid-area:4/1;width:100%;margin:0}#msg{grid-area:5/1}#grid{grid-area:1/2/-1/3}
+#home{max-width:900px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto auto 1fr;gap:14px clamp(16px,5vw,64px)}
+#home h1{grid-area:2/1}#resume{grid-area:3/1}#menu{grid-area:4/1}#choices{grid-area:1/2/-1/3;align-self:center}}
+@media(min-aspect-ratio:6/5) and (min-height:600px){h1{font-size:72px}}
+@media(min-aspect-ratio:6/5) and (max-height:450px){h1{font-size:34px}#levels button{min-height:36px}.card{padding:5px 10px}.stack{gap:5px}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
-<style>
-#grid{--n:6;grid-template-columns:repeat(6,1fr)}
-nav,.links{display:flex;gap:5px;grid-column:1/-1}nav{background:#100f1e;border-radius:14px;padding:4px;margin-bottom:14px}
-nav button,.links button{font-size:14px;flex:1;padding:10px 3px;background:transparent;color:#cfc7eb}
-nav [aria-pressed=true]{background:#40385e;color:#fff;border-radius:10px}
-.links button:hover{text-decoration:underline}
-#context{font:600 14px system-ui;color:#bca6ff;letter-spacing:0;text-transform:none;display:block}
-#fresh{margin-bottom:4px}#top div{display:grid;text-align:center;gap:3px}strong{margin:0}#min{color:#86f2cf}
-#modal{max-height:90svh;overflow:auto}#modal button{margin-top:8px}#modal .alt{background:#39344f;color:white}
-.row{display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #ffffff19}
-#modal .row{font-size:15px}#modal p{white-space:pre-line}#grid .tile{min-width:0}
-@media(max-width:700px){section{gap:6px;margin-bottom:6px}nav{margin:3px 0}#context{grid-column:1/-1;text-align:center}#fresh{margin:0}#help{position:static}small{font-size:10px}#top div{gap:0}.links button{padding:6px}body{padding:10px}}
-@media(min-aspect-ratio:3/2) and (max-height:650px){section{display:block}nav{margin-bottom:4px}.links button,nav button{padding:6px}#context{text-align:left}}
-</style>
-<style>
-/* Small screens: keep every tile at least 44px, the usual touch target, without scrolling. */
-@media(max-width:700px) and (max-height:750px) and (orientation:portrait){
-#grid{gap:4px;padding:4px;border-radius:16px;width:min(100%,max(296px,100svh - 365px));margin:auto}
-.hint{outline-offset:0}#top{margin-bottom:4px}#tools{margin-top:7px}}
-@media(max-width:700px) and (max-height:665px) and (orientation:portrait){
-body{padding:6px}h1{display:none}section{gap:4px;margin-bottom:4px}nav{margin:0}nav button{padding:8px 3px}
-select,#fresh{padding:9px}.links button{padding:5px}#top{margin-bottom:2px}#tools{margin-top:5px}#tools button{padding:10px 3px}#msg{margin-top:4px;font-size:13px;min-height:18px}}
-@media(min-aspect-ratio:3/2) and (max-height:650px){
-body{padding:6px}main{--board:min(100svh - 12px,54vw,480px);max-width:900px;grid-template-columns:minmax(0,1fr) var(--board);grid-template-rows:1fr repeat(4,auto) 1fr;gap:0 14px}
-main>div{display:contents}
-section{grid-area:2/1;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:0}
-#top{grid-area:3/1;margin:6px 4px}#tools{grid-area:4/1;margin:0}#msg{grid-area:5/1;margin:6px 0 0;min-height:32px}
-#grid{grid-area:1/2/-1/3;width:var(--board);gap:4px;padding:4px;border-radius:16px}.hint{outline-offset:0}
-h1{font-size:28px;margin:0 0 4px}#context{grid-column:1/-1}nav{margin:0}select,#fresh{margin:0;padding:9px}#tools button{padding:10px 0}}
-@media(min-aspect-ratio:3/2) and (max-height:350px){h1{display:none}}
-</style><main><section><small id=brand><i></i>Number puzzle</small><h1>Buttons <em>to Zero</em></h1><p>Turn every button to zero in as few moves as possible.</p>
-<nav><button>Classic</button><button>Packs</button><button>Daily</button></nav>
-<label id=context for=level>Difficulty</label><select aria-label=Difficulty id=level></select><button id=fresh>New puzzle</button>
-<div class=links><button id=help>How to play</button><button id=records>Best scores</button></div></section>
-<div><div id=top><div><small>Moves</small><strong id=count>0</strong></div><div><small>Minimum</small><strong id=min></strong></div><div><small>Best</small><strong id=best>&ndash;</strong></div></div>
-<div id=grid></div><div id=tools><button id=undo>&#8630; Undo</button><button id=restart>Restart</button><button id=hint>Hint +6</button></div><div id=msg role=status></div></div></main>
-<dialog id=modal><h2></h2><p></p><div id=extra></div><div id=actions></div></dialog>
+<main>
+<section id=home class=screen>
+<h1>Buttons <em>to Zero</em></h1>
+<button id=resume class=card><i><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill=currentColor /></svg></i><span>Continue<small></small></span></button>
+<div id=choices class=stack>
+<div class=label><b id=levelname>Difficulty</b><span>Classic and Packs</span></div>
+<div id=levels role=radiogroup aria-labelledby=levelname></div>
+<button id=go0 class=card><i>&infin;</i><span>Classic<small></small></span></button>
+<button id=go1 class=card><i>10</i><span>Packs<small></small></span></button>
+<button id=go2 class=card><i></i><span>Daily<small></small></span></button>
+</div>
+<nav id=menu aria-label=More>
+<button data-go=stats><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Stats</button>
+<button data-go=help><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=9 /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 17v.01"/></svg>How to play</button>
+<button data-go=settings><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx=16 cy=7 r=2.5 /><circle cx=8 cy=17 r=2.5 /></svg>Settings</button>
+</nav></section>
+<section id=play class=screen hidden>
+<div class=bar><button class=back></button><div><h2 tabindex=-1 id=title></h2><p id=context></p></div><button data-go=help aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=9 /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 17v.01"/></svg></button></div>
+<div id=table><div id=top><div><small>Moves</small><strong id=count>0</strong></div><div><small>Minimum</small><strong id=min></strong></div><div><small>Best</small><strong id=best></strong></div></div>
+<div id=grid></div>
+<div id=tools><button id=undo>Undo</button><button id=restart>Restart</button><button id=hint>Hint +6</button><button id=fresh>New</button></div>
+<div id=msg role=status></div></div></section>
+<section id=packs class="screen page" hidden><div class=bar><button class=back></button><div><h2 tabindex=-1></h2><p></p></div></div><div id=puzzles></div></section>
+<section id=stats class="screen page" hidden><div class=bar><button class=back></button><div><h2 tabindex=-1>Stats</h2></div></div>
+<div id=totals></div><h3>By difficulty</h3>
+<table><thead><tr><th scope=col>Level<th scope=col>Minimum<th scope=col>Classic best<th scope=col>Pack</thead><tbody id=records></tbody></table><p id=storage></p></section>
+<section id=help class="screen page" hidden><div class=bar><button class=back></button><div><h2 tabindex=-1>How to play</h2></div></div>
+<p>Turn every button to zero in as few moves as you can.</p>
+<p>Tapping a button lowers it by one, along with the buttons above, below, left and right of it. A zero wraps back round to 3.</p>
+<div class=demo role=img aria-label="Tapping the centre button lowers it and its four neighbours by one"><div id=before></div><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><div id=after></div></div>
+<h3>Scoring</h3><ul><li>Each tap is one move. Match the minimum for a Perfect.<li>Hint outlines a good button and adds six moves.<li>Undo takes back a tap, but not a hint&rsquo;s six moves.<li>Restart returns the same puzzle to zero moves.</ul>
+<h3>Game modes</h3><ul><li><b>Classic</b> is an endless supply of random puzzles at your chosen difficulty.<li><b>Packs</b> have ten set puzzles for each difficulty.<li><b>Daily</b> is one puzzle a day. Its difficulty changes each day.</ul>
+<h3>Leaving a puzzle</h3><p>Unfinished boards are saved on this device, so you can go back to them later. An unfinished Daily ends when the date changes.</p></section>
+<section id=settings class="screen page" hidden><div class=bar><button class=back></button><div><h2 tabindex=-1>Settings</h2></div></div>
+<label class=row><span>Ask before replacing a board<small>When you choose New during a Classic puzzle</small></span><input type=checkbox id=confirm></label>
+<label class=row id=vibration><span>Vibrate on tap</span><input type=checkbox id=vibrate></label>
+<h3>Saved on this device</h3>
+<div class=row><span>Unfinished boards<small id=unfinished></small></span><button id=clearboards class=danger>Clear</button></div>
+<div class=row><span>Scores<small>Best moves, pack progress and daily results</small></span><button id=clearscores class=danger>Reset</button></div>
+<h3>About</h3><div class=row><span>Version</span><span id=version></span></div><p style="margin-top:12px">Buttons to Zero was first made for BlackBerry 10 in 2013 and rebuilt for the web.</p></section>
+</main>
+<dialog id=modal><h2></h2><p></p><div id=actions></div></dialog>
 <script>
-const $=id=>document.getElementById(id),grid=$('grid'),level=$('level'),modal=$('modal'),tabs=[...document.querySelectorAll('nav button')]
+const version='2.0.0'
+const $=id=>document.getElementById(id),grid=$('grid'),modal=$('modal')
 const names='Obvious Basic Simple Easy Average Tough Hard Painful Insane'.split(' ')
-names.forEach((name,i)=>level.add(new Option(name,i)))
-let mode=0,d=0,number=0,key,date,start,plan,board,stack,moves,marked,won,scores={},offline=false
+// level is the difficulty chosen on Home. mode, d and number describe the current or most recent puzzle.
+let level=0,mode=0,d=0,number=0,key,date,start,plan,board,stack,moves,marked,won,scores={},offline=false
+const minimum=l=>3*(l+1)
 const storageKey='btz.classic.v1'
 try{scores=JSON.parse(localStorage.getItem(storageKey))||{}}catch{offline=true}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(scores))}catch{offline=true}}
-// Unfinished boards live apart from scores: {mode, places:[{d,number}], boards:{key:{start,stack,moves,marked}}}.
+const settingsKey='btz.settings.v1',settings={confirm:true,vibrate:false}
+try{const saved=JSON.parse(localStorage.getItem(settingsKey))||{};for(const k in settings)if(typeof saved[k]==='boolean')settings[k]=saved[k]}catch{}
+// Unfinished boards live apart from scores: {level,mode,d,number,boards:{key:{start,stack,moves,marked}}}.
 const boardsKey='btz.boards.v1'
-let boards={},places=[]
+let boards={}
 const whole=(v,low,high)=>Number.isInteger(v)&&v>=low&&v<=high
 try{
  const saved=JSON.parse(localStorage.getItem(boardsKey))||{}
  if(whole(saved.mode,0,2))mode=saved.mode
- if(Array.isArray(saved.places))places=saved.places.map(p=>p&&whole(p.d,0,8)&&whole(p.number,0,9)?p:null)
- if(saved.boards&&typeof saved.boards==='object')boards=saved.boards
+ // Version 1 of the web app kept a {d,number} place for each mode instead.
+ const places=Array.isArray(saved.places)?saved.places:[],last=places[mode]||saved
+ if(whole(last.d,0,8))d=last.d
+ if(whole(last.number,0,9))number=last.number
+ level=[saved.level,places[0]?.d,places[1]?.d].find(v=>whole(v,0,8))??0
+ if(saved.boards&&typeof saved.boards==='object'&&!Array.isArray(saved.boards))boards=saved.boards
 }catch{}
+function store(){try{localStorage.setItem(boardsKey,JSON.stringify({level,mode,d,number,boards}))}catch{}}
 function keep(){
  // Classic boards are random, so even an untouched one is kept. Seeded boards need saving only once played.
  if(won||mode&&!moves)delete boards[key]
  else boards[key]={start:mode?undefined:start,stack,moves,marked}
- try{localStorage.setItem(boardsKey,JSON.stringify({mode,places,boards}))}catch{}
+ store()
 }
-function usable(b){
+function usable(b,mode,d){
  return b&&Array.isArray(b.stack)&&b.stack.every(i=>whole(i,0,35))&&Number.isInteger(b.moves)&&b.moves>=b.stack.length&&(b.moves-b.stack.length)%6===0&&
- (mode>0||Array.isArray(b.start)&&b.start.length===36&&b.start.every(v=>whole(v,0,3))&&b.start.reduce((x,y)=>x+y,0)===3*(d+1))
+ (mode>0||Array.isArray(b.start)&&b.start.length===36&&b.start.every(v=>whole(v,0,3))&&b.start.reduce((x,y)=>x+y,0)===minimum(d))
 }
 function cross(i){return [i,i>=6?i-6:-1,i<30?i+6:-1,i%6?i-1:-1,i%6<5?i+1:-1].filter(x=>x>=0)}
 // Deterministic puzzle packs and date seeds.
@@ -99,34 +150,46 @@ function generate(r,depth){
 // Thus any null pattern mod 4 is even, and halving gives a null pattern mod 2.
 // The unique remaining tap counts in 0..3 therefore minimize total taps.
 function shift(i,k){for(const j of cross(i))board[j]=(board[j]+k)%4;plan[i]=(plan[i]+k)%4}
+function today(t=new Date()){return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-')}
+function dayNumber(date){return Math.floor(Date.UTC(...date.split('-').map((v,i)=>+v-(i===1?1:0)))/86400000)}
+const dailyLevel=date=>dayNumber(date)%9
+const shortDate=date=>new Date(date+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})
+const keyFor=(mode,d,number,date)=>mode===0?'classic:'+d:mode===1?'pack:'+d+':'+number:'day:'+date
+function completed(l){return Array.from({length:10},(_,i)=>scores['pack:'+l+':'+i]).filter(Boolean).length}
+// Moves made on an unfinished board, or 0 when there is nothing to go back to.
+function progress(mode,d,number){const b=boards[keyFor(mode,d,number,today())];return usable(b,mode,d)?b.moves:0}
+function prune(){for(const k in boards)if(k.startsWith('day:')&&k!=='day:'+today())delete boards[k]}
+const count=(n,word)=>n+' '+word+(n===1?'':'s')
+
+// Game
 function draw(message=''){
  grid.childNodes.forEach((b,i)=>{
  b.textContent=b.dataset.v=board[i];b.classList.toggle('hint',marked===i)
  b.setAttribute('aria-label','Row '+(1+Math.floor(i/6))+', column '+(i%6+1)+', value '+board[i]+(marked===i?', suggested move':''))})
- $('count').textContent=moves;$('best').textContent=scores[key]??'\u2013';$('undo').disabled=!stack.length||won;$('hint').disabled=won||marked>=0
+ $('count').textContent=moves;$('min').textContent=minimum(d);$('best').textContent=scores[key]??'\u2013';$('undo').disabled=!stack.length||won;$('hint').disabled=won||marked>=0
  $('msg').textContent=message||(offline?'Scores available for this session only.':'')
+ $('title').textContent=mode===0?'Classic':mode===1?names[d]+' pack':'Daily'
+ $('context').textContent=mode===0?names[d]:mode===1?'Puzzle '+(number+1)+' of 10':names[d]+' \u00b7 '+shortDate(date)
+ $('fresh').hidden=mode!==0
  keep()
- $('context').textContent=mode===0?'Difficulty':mode===1?'Puzzle '+(number+1)+' of 10  \u00b7  '+completed(d)+'/10 solved':date
 }
-function completed(l){return Array.from({length:10},(_,i)=>scores['pack:'+l+':'+i]).filter(Boolean).length}
 function show(title,body,...actions){
  modal.querySelector('h2').textContent=title;modal.querySelector('p').textContent=body
- $('extra').replaceChildren();$('actions').replaceChildren()
- actions.forEach(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;if(i)b.className='alt';b.onclick=()=>{modal.close();if(fn)fn()};$('actions').append(b)})
+ $('actions').replaceChildren(...actions.map(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;b.className=i?'alt':'primary';b.onclick=()=>{modal.close();if(fn)fn()};return b}))
  modal.showModal()
 }
 function play(i){
  if(won)return
+ if(settings.vibrate)navigator.vibrate?.(12)
  marked=-1;stack.push(i);moves++;shift(i,3)
  won=board.every(v=>!v)
  if(won){
  const record=!scores[key]||moves<scores[key]
  if(record){scores[key]=moves;save()}
- const last=mode===1&&number===9&&d===8
- show(moves===3*(d+1)?'Perfect!':'All zeros!',names[d]+' solved in '+moves+' moves. Minimum '+3*(d+1)+'.'+(record?' New best!':'')+(mode===1?'\n'+completed(d)+' of 10 solved in this pack.':''),
- [mode===2||last?'Play Classic':mode===1&&number===9?'Next pack':'Next puzzle',()=>{
- if(mode===2||last)return switchMode(0)
- if(mode===1&&++number===10){number=0;d++}fresh()}],['Replay',()=>reset()])}
+ const replay=['Replay',()=>reset()],finish=['Home',home]
+ const next=mode===0?['New puzzle',()=>fresh()]:mode===2||number===9&&d===8?null:[number===9?'Next pack':'Next puzzle',()=>{if(++number===10){number=0;level=++d}fresh()}]
+ show(moves===minimum(d)?'Perfect!':'All zeros!',names[d]+' solved in '+count(moves,'move')+'. Minimum '+minimum(d)+'.'+(record?' New best!':'')+(mode===1?'\n'+completed(d)+' of 10 solved in this pack.':''),
+ ...next?[next,replay,finish]:[finish,replay])}
  draw(won?'Solved!':'')
 }
 function reset(saved){
@@ -139,39 +202,90 @@ function reset(saved){
  }
  draw(moves?'Welcome back. Your unfinished board is restored.':'')
 }
-function today(){let t=new Date();return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-')}
 // Resumes the unfinished board for this key unless a restart is asked for.
 function fresh(restart=false){
  date=today()
- if(mode===2)d=Math.floor(Date.UTC(...date.split('-').map((v,i)=>+v-(i===1?1:0)))/86400000)%9
- level.value=d;level.disabled=mode===2
- tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===mode))
- key=mode===0?'classic:'+d:mode===1?'pack:'+d+':'+number:'day:'+date
- $('fresh').textContent=['New puzzle','Choose puzzle','Replay daily'][mode]
- $('min').textContent=3*(d+1)
- places[mode]={d,number}
- for(const k in boards)if(k.startsWith('day:')&&k!=='day:'+date)delete boards[k]
- let saved=!restart&&usable(boards[key])?boards[key]:null
- start=saved&&!mode?saved.start:generate(mode?seeded(key):Math.random,3*(d+1));reset(saved)
+ if(mode===2)d=dailyLevel(date)
+ key=keyFor(mode,d,number,date)
+ prune()
+ let saved=!restart&&usable(boards[key],mode,d)?boards[key]:null
+ start=saved&&!mode?saved.start:generate(mode?seeded(key):Math.random,minimum(d));reset(saved)
  // A damaged save could describe an already solved board.
  if(board.every(v=>!v))fresh(true)
 }
-function switchMode(m){mode=m;({d,number}=places[m]||{d,number:0});fresh()}
-tabs.forEach((t,i)=>t.onclick=()=>{if(i!==mode)switchMode(i)})
-function choose(){
- show(names[d]+' pack',completed(d)+' of 10 solved. Choose a puzzle.',['Close'])
- for(let i=0;i<10;i++){let b=document.createElement('button'),v=scores['pack:'+d+':'+i];b.className='alt row';b.textContent='Puzzle '+(i+1)+(v?'  \u2713  '+v+' moves':'')+(boards['pack:'+d+':'+i]?'  \u00b7  In progress':'');b.onclick=()=>{modal.close();number=i;fresh()};$('extra').append(b)}
+function open(m,l,n=0){mode=m;d=l;number=n;start=undefined;go('play')}
+
+// Screens. Each has a hash, so the browser or phone back button moves between them.
+const screens={home:drawHome,play:()=>start?draw():fresh(),packs:drawPacks,stats:drawStats,help(){},settings:drawSettings}
+const depth=()=>history.state?.depth||0
+function render(name){
+ if(modal.open)modal.close()
+ for(const s in screens)$(s).hidden=s!==name
+ screens[name]();scrollTo(0,0);$(name).querySelector('h2')?.focus()
 }
-$('records').onclick=()=>{
- show('Best scores','Classic best moves and pack progress.'+(offline?' Session only.':''),['Close'],['Reset scores',()=>show('Reset scores?','This clears all classic records, daily results and pack progress on this device.',['Cancel'],['Clear all scores',()=>{scores={};save();draw('Scores reset.')}])])
- names.forEach((name,i)=>{let row=document.createElement('div');row.className='row';for(let v of [name,(scores['classic:'+i]??'\u2013')+' moves',completed(i)+'/10']){let span=document.createElement('span');span.textContent=v;row.append(span)}$('extra').append(row)})
- let daily=document.createElement('p');daily.textContent='Today: '+(scores['day:'+today()]?scores['day:'+today()]+' moves':'Unsolved');$('extra').append(daily)
+function go(name){try{history.pushState({depth:depth()+1},'','#'+name)}catch{}render(name)}
+function home(){if(depth())history.go(-depth());else{try{history.replaceState(null,'','#home')}catch{}render('home')}}
+const current=()=>{const name=location.hash.slice(1);return Object.hasOwn(screens,name)?name:'home'}
+onpopstate=()=>render(current())
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').hidden)drawHome()})
+
+function drawHome(){
+ const date=today(),l=dailyLevel(date),note=(id,text)=>$(id).querySelector('small').textContent=text,going=n=>n?'In progress, '+count(n,'move'):''
+ const last=mode===2?l:d,made=progress(mode,last,number)
+ $('resume').hidden=!made
+ note('resume',(mode===0?'Classic, '+names[d]:mode===1?names[d]+' pack, puzzle '+(number+1):'Daily, '+names[l])+' \u00b7 '+count(made,'move'))
+ ;[...$('levels').children].forEach((b,i)=>{b.setAttribute('aria-checked',i===level);b.tabIndex=i===level?0:-1})
+ const best=scores['classic:'+level],done=scores['day:'+date]
+ note('go0',going(progress(0,level,0))||(best?'Best '+count(best,'move'):'Endless random puzzles'))
+ note('go1',completed(level)+' of 10 solved')
+ note('go2',names[l]+' \u00b7 '+(going(progress(2,l,0))||(done?'Solved in '+count(done,'move'):'Not played yet')))
+ $('go2').querySelector('i').textContent=+date.slice(8)
 }
+function drawPacks(){
+ const [title,sub]=$('packs').querySelectorAll('.bar h2,.bar p');title.textContent=names[level]+' pack';sub.textContent=completed(level)+' of 10 solved \u00b7 minimum '+minimum(level)
+ $('puzzles').replaceChildren(...Array.from({length:10},(_,i)=>{
+ const b=document.createElement('button'),v=scores['pack:'+level+':'+i],p=progress(1,level,i),icon=document.createElement('i'),text=document.createElement('span')
+ b.className='card'+(p?' open':v?' done':'');icon.textContent=i+1;text.textContent=p?'In progress':v?v===minimum(level)?'Perfect':count(v,'move'):'Not solved'
+ b.setAttribute('aria-label','Puzzle '+(i+1)+', '+text.textContent);b.append(icon,text);b.onclick=()=>open(1,level,i);return b}))
+}
+function drawStats(){
+ const days=Object.keys(scores).filter(k=>k.startsWith('day:')).map(k=>k.slice(4)),solved=new Set(days.map(dayNumber))
+ let day=dayNumber(today()),streak=0;if(!solved.has(day))day--
+ while(solved.has(day--))streak++
+ const packed=names.reduce((n,_,l)=>n+completed(l),0)
+ const perfect=Object.entries(scores).filter(([k,v])=>{const [kind,a]=k.split(':');return kind==='pack'&&v===minimum(+a)||kind==='day'&&v===minimum(dailyLevel(a))}).length
+ $('totals').replaceChildren(...[[packed+' of 90','pack puzzles solved'],[perfect,'Perfect in Packs and Daily'],[count(streak,'day'),'current Daily streak'],[days.length,'Daily puzzles solved']].map(([n,text])=>{const box=document.createElement('div'),a=document.createElement('strong'),b=document.createElement('span');a.textContent=n;b.textContent=text;box.append(a,b);return box}))
+ $('records').replaceChildren(...names.map((name,i)=>{const row=document.createElement('tr');[name,minimum(i),scores['classic:'+i]??'\u2013',completed(i)+'/10'].forEach((v,j)=>{const cell=document.createElement(j?'td':'th');if(!j)cell.scope='row';cell.textContent=v;row.append(cell)});return row}))
+ $('storage').textContent=offline?'Storage is blocked, so scores last for this session only.':''
+}
+function drawSettings(){
+ prune()
+ for(const k in settings)$(k).checked=settings[k]
+ $('vibration').hidden=!navigator.vibrate
+ const n=Object.values(boards).filter(b=>b&&b.moves>0).length
+ $('unfinished').textContent=n?count(n,'puzzle')+' in progress':'None in progress'
+ $('clearboards').disabled=!n;$('clearscores').disabled=!Object.keys(scores).length
+}
+
+// Controls
+names.forEach((name,i)=>{const b=document.createElement('button'),taps=document.createElement('small');b.setAttribute('role','radio');taps.textContent=minimum(i)+' taps';b.append(name,taps);b.onclick=()=>{level=i;store();drawHome()};$('levels').append(b)})
+$('levels').onkeydown=e=>{const step={ArrowRight:1,ArrowDown:3,ArrowLeft:-1,ArrowUp:-3}[e.key];if(!step)return
+ e.preventDefault();const next=level+step;if(whole(next,0,8)){$('levels').children[next].click();$('levels').children[next].focus()}}
+$('resume').onclick=()=>open(mode,d,number)
+$('go0').onclick=()=>open(0,level);$('go1').onclick=()=>go('packs');$('go2').onclick=()=>open(2,0)
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))
+document.querySelectorAll('.back').forEach(b=>{b.setAttribute('aria-label','Back');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';b.onclick=()=>depth()?history.back():home()})
 $('undo').onclick=()=>{if(stack.length&&!won){shift(stack.pop(),1);moves--;marked=-1;draw()}}
 $('hint').onclick=()=>{let r=Math.floor(Math.random()*plan.reduce((a,b)=>a+b,0));marked=plan.findIndex(v=>(r-=v)<0);moves+=6;draw('Tap the outlined button. Six moves added.')}
-$('restart').onclick=()=>reset();$('fresh').onclick=()=>mode===1?choose():fresh(true)
-level.onchange=()=>{d=+level.value;number=0;fresh()}
-$('help').onclick=()=>show('How to play','Tap a button to lower it and its neighbours above, below, left and right by one. Values cycle 3 \u2192 2 \u2192 1 \u2192 0 \u2192 3. Clear the board at the minimum score for Perfect!\n\nHints add six moves. Undo reverses a tap. Restart clears your score for this attempt.\n\nClassic gives you unlimited puzzles. Packs contain ten fixed puzzles per difficulty. Daily changes with the local date. Unfinished boards are saved on this device, so you can switch modes or come back later. New puzzle replaces the current Classic board, and an unfinished Daily ends when the date changes.',['Got it'])
+$('restart').onclick=()=>reset()
+$('fresh').onclick=()=>moves&&!won&&settings.confirm?show('Start a new puzzle?','This replaces your current board, which can\u2019t be brought back.',['New puzzle',()=>fresh(true)],['Keep playing']):fresh(true)
+for(const k in settings)$(k).onchange=e=>{settings[k]=e.target.checked;try{localStorage.setItem(settingsKey,JSON.stringify(settings))}catch{}}
+$('clearboards').onclick=()=>show('Clear unfinished boards?','Every puzzle in progress will be lost. Your scores are kept.',['Keep boards'],['Clear boards',()=>{boards={};start=undefined;store();drawSettings()}])
+$('clearscores').onclick=()=>show('Reset scores?','This clears all best scores, pack progress and daily results on this device.',['Keep scores'],['Reset scores',()=>{scores={};save();drawSettings()}])
+$('version').textContent=version
+for(const [id,values] of [['before',[0,2,0,1,3,2,0,1,0]],['after',[0,1,0,0,2,1,0,0,0]]])values.forEach((v,i)=>{const b=document.createElement('b');b.textContent=b.dataset.v=v;if(id==='before'&&i===4)b.className='hint';$(id).append(b)})
 for(let i=0;i<36;i++){let b=document.createElement('button');b.className='tile';b.onclick=()=>play(i);grid.append(b)}
-switchMode(mode)
+// Put Home underneath when a page is opened directly on another screen, so Back leads there.
+{const name=current();if(name!=='home'&&!depth())try{history.replaceState(null,'','#home');history.pushState({depth:1},'','#'+name)}catch{}
+render(name)}
 </script></html>
