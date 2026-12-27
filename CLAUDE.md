@@ -14,7 +14,7 @@ Suggested first message to Claude Code
 - **previous/ButtonsToZero.html** is the first browser prototype. It varies board size from 3 to 7 and uses different difficulty targets. It is retained for comparison only.
 - **original/btz.js** and **original/config.xml** are text exports of the uploaded BlackBerry source. Whitespace and line endings may differ. The XML identifies btz10 version 1.0.0.0, ryanruttan.ca, 2013, with a landscape WebWorks interface. Preserve source notices. Review contact details, author identifiers and third-party rights before public distribution.
 - **original/btz-visible-text.txt** contains only the visible instructions and labels from btz.html. The legacy markup, original images, styles and platform dependencies were unavailable for packaging. This folder cannot build the legacy app. The owner has separate original uploads. Neither browser edition depends on them.
-- **tests/check.cjs** exercises Classic. **tests/previous.cjs** covers the prototype. **tests/resume.cjs** covers saved unfinished boards. **tests/minimum.cjs** checks the mathematical premise independently.
+- **tests/check.cjs** exercises Classic. **tests/previous.cjs** covers the prototype. **tests/resume.cjs** covers saved unfinished boards. **tests/layout.cjs** checks tile size and fit on small screens. **tests/minimum.cjs** checks the mathematical premise independently.
 
 ## Gameplay contract
 
@@ -61,10 +61,11 @@ node tests/minimum.cjs
 npm install --no-save --no-package-lock playwright
 node tests/check.cjs
 node tests/resume.cjs
+node tests/layout.cjs
 node tests/previous.cjs
 ```
 
-The Classic test checks all 90 pack boards, undo, perfect completion, a daily detour with hints, reload and score reset. Expected counts are 90 unique boards, 91 saved results including Daily, then 0 after reset. The prototype test solves 90 random samples. Tests use internal functions and print viewport measurements. They do not replace manual touch, keyboard and visual checks. After UI changes check phone portrait, landscape and desktop, the board edges, hint visibility, dialogs and score persistence.
+The Classic test checks all 90 pack boards, undo, perfect completion, a daily detour with hints, reload and score reset. Expected counts are 90 unique boards, 91 saved results including Daily, then 0 after reset. The prototype test solves 90 random samples. Tests use internal functions and print viewport measurements. The layout test requires tiles of at least 44px with no scrolling on common phone sizes. In landscape the controls sit beside the board. Tests do not replace manual touch, keyboard and visual checks. After UI changes check phone portrait, landscape and desktop, the board edges, hint visibility, dialogs and score persistence.
 
 ## Open decisions
 
