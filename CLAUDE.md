@@ -2,7 +2,7 @@
 
 ## Start here
 
-Open this folder in Claude Code. **ButtonsToZeroClassic.html is the current game and its complete source.** Open it directly in a modern browser to play. No build, server, accounts, external assets or installation are needed. Keep the single-file offline experience unless the owner requests a change. This is a browser game, with no native app project or hosted backend.
+Open this folder in Claude Code. **ButtonsToZeroClassic.html is the current game and its complete source.** Open it directly in a modern browser to play. No build, accounts, external assets or installation are needed. Keep the single-file game working by itself, including offline and from file://. The website adds one small PHP script for saving scores online. There is no native app project.
 
 Suggested first message to Claude Code
 
@@ -11,10 +11,11 @@ Suggested first message to Claude Code
 ## Files
 
 - **ButtonsToZeroClassic.html** contains the responsive UI, styles, game engine and local scores. Edit this file for current development.
+- **btz-save.php** is the online save script and **.htaccess** stops browsers caching the page. Both are uploaded beside the game.
 - **previous/ButtonsToZero.html** is the first browser prototype. It varies board size from 3 to 7 and uses different difficulty targets. It is retained for comparison only.
 - **original/btz.js** and **original/config.xml** are text exports of the uploaded BlackBerry source. Whitespace and line endings may differ. The XML identifies btz10 version 1.0.0.0, ryanruttan.ca, 2013, with a landscape WebWorks interface. Preserve source notices. Review contact details, author identifiers and third-party rights before public distribution.
 - **original/btz-visible-text.txt** contains only the visible instructions and labels from btz.html. The legacy markup, original images, styles and platform dependencies were unavailable for packaging. This folder cannot build the legacy app. The owner has separate original uploads. Neither browser edition depends on them.
-- **tests/check.cjs** exercises Classic. **tests/previous.cjs** covers the prototype. **tests/resume.cjs** covers saved unfinished boards. **tests/flow.cjs** covers screens, navigation, stats and settings. **tests/layout.cjs** checks tile size and fit on small screens. **tests/minimum.cjs** checks the mathematical premise independently.
+- **tests/check.cjs** exercises Classic. **tests/previous.cjs** covers the prototype. **tests/resume.cjs** covers saved unfinished boards. **tests/flow.cjs** covers screens, navigation, stats and settings. **tests/online.cjs** covers online saving and updates, and needs PHP. **tests/layout.cjs** checks tile size and fit on small screens. **tests/minimum.cjs** checks the mathematical premise independently.
 
 ## Gameplay contract
 
@@ -55,9 +56,21 @@ The board equals the cross matrix times the remaining plan modulo four. For this
 
 Classic stores JSON under localStorage key **btz.classic.v1**. Keys are classic:D, pack:D:N and day:YYYY-MM-DD. D and N are zero-based. The pack and day keys also seed the generator. Preserve the seed function, generation order and keys or version and migrate them together. Otherwise existing scores may describe different boards. The prototype uses btzScores separately.
 
-Scores belong to a browser profile and origin. Moving the HTML file can affect file-based storage. Existing player scores are not in this archive. Reset scores clears all Classic modes. If storage is blocked the app keeps session scores only. There is no sync.
+Scores belong to a browser profile and origin. Moving the HTML file can affect file-based storage. Existing player scores are not in this archive. Reset scores clears all Classic modes. If storage is blocked the app keeps session scores only.
 
 Unfinished boards are stored separately under **btz.boards.v1**, using the same keys, with the chosen difficulty (level) and the most recent mode, difficulty and puzzle number. Saves from before the landing page, which used a places list, are still read. Preferences are under **btz.settings.v1**. There is one per Classic difficulty, one per pack puzzle and one for today's Daily. Classic saves its random solution vector. Packs and Daily regenerate theirs from the seed. Taps, hint penalties and the outlined hint are all restored. Winning removes the save. New puzzle replaces the Classic board, Restart returns to zero moves, and older Daily boards are dropped once the date changes. Invalid saves are ignored. Reset scores leaves unfinished boards alone.
+
+## Online save
+
+Scores sync to **btz-save.php** under a random Save ID kept in **btz.sync.v1**. Nothing else is sent, and there are no names or accounts. The app syncs on opening, after a new best, on returning to the foreground and on reconnecting. Stats are worked out from scores, so they follow along. Unfinished boards and preferences stay on the device.
+
+The server merges by keeping the lowest score for each puzzle, so devices sharing an ID cannot overwrite each other. Resetting scores raises **resets**. The higher count wins, which clears the other devices too. The server accepts only valid keys and possible scores, so update **clean_scores** with any change to keys, minimums or the Daily cycle.
+
+Records live on the server in **btz-saves/**, created by the script beside itself. The deploy never uploads or deletes that folder. It is the only copy of the online saves, so do not remove it.
+
+## Deploying and updates
+
+A push to main uploads the game as index.html, btz-save.php and .htaccess. The workflow stamps the commit ID and date into the **build** and **built** meta tags. An open game compares its build with the server's shortly after opening, on returning to the foreground and every 10 minutes. Home updates by itself. Other screens show a bar, and the board survives the update. Settings shows the version and build. Give the owner the build ID after each release, once the deploy has succeeded.
 
 ## Verification
 
@@ -69,6 +82,7 @@ npm install --no-save --no-package-lock playwright
 node tests/check.cjs
 node tests/resume.cjs
 node tests/flow.cjs
+node tests/online.cjs
 node tests/layout.cjs
 node tests/previous.cjs
 ```

@@ -1,4 +1,7 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#10101d"><title>Buttons to Zero</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#10101d">
+<meta name=build content="__BUILD__">
+<meta name=built content="__BUILT__">
+<title>Buttons to Zero</title>
 <style>
 :root{--ink:#faf8ff;--soft:#cbc7df;--dim:#a9a4c4;--card:#262339;--raised:#322e49;--line:#3b3654;--mint:#86f2cf;--violet:#bca6ff;--peach:#ffad88;--dark:#1b1a2e}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -45,6 +48,10 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 ul{margin:0;padding-left:20px}li+li{margin-top:6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #ffffff19}.row small{display:block;color:var(--soft);font-size:14px}.row input{width:24px;height:24px;accent-color:var(--mint);flex:none}label.row{cursor:pointer}
 .row button{flex:none}
+.mono{font:14px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all}
+#join{display:flex;gap:8px;margin-top:8px}#joinid{flex:1;min-width:0;font:16px ui-monospace,monospace;color:var(--ink);background:#0e0d1b;border:1px solid var(--line);border-radius:13px;padding:10px}
+.note{font-size:14px;color:var(--soft);min-height:20px;margin-top:6px}
+#update{position:fixed;z-index:1;left:10px;right:10px;bottom:10px;max-width:460px;margin:auto;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:16px;background:#40385e;box-shadow:0 8px 30px #000a}#update span{flex:1}
 dialog{border:1px solid #554d72;background:#211e35;color:white;border-radius:22px;padding:24px;width:min(380px,92%);max-height:90svh;overflow:auto}dialog::backdrop{background:#090718cc}
 dialog p{white-space:pre-line;color:var(--soft);margin:8px 0 14px}dialog button{width:100%;margin-top:8px}dialog .alt{background:#39344f;color:white}
 @media(max-width:480px) and (max-height:700px){#home{gap:10px}h1{font-size:32px}.stack{gap:6px}.card{padding:6px 10px}}
@@ -90,32 +97,48 @@ dialog p{white-space:pre-line;color:var(--soft);margin:8px 0 14px}dialog button{
 <div class=demo role=img aria-label="Tapping the centre button lowers it and its four neighbours by one"><div id=before></div><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><div id=after></div></div>
 <h3>Scoring</h3><ul><li>Each tap is one move. Match the minimum for a Perfect.<li>Hint outlines a good button and adds six moves.<li>Undo takes back a tap, but not a hint&rsquo;s six moves.<li>Restart returns the same puzzle to zero moves.</ul>
 <h3>Game modes</h3><ul><li><b>Classic</b> is an endless supply of random puzzles at your chosen difficulty.<li><b>Packs</b> have ten set puzzles for each difficulty.<li><b>Daily</b> is one puzzle a day. Its difficulty changes each day.</ul>
-<h3>Leaving a puzzle</h3><p>Unfinished boards are saved on this device, so you can go back to them later. An unfinished Daily ends when the date changes.</p></section>
+<h3>Leaving a puzzle</h3><p>Unfinished boards are saved on this device, so you can go back to them later. An unfinished Daily ends when the date changes.</p>
+<h3>Your scores</h3><p>Best scores and stats are also saved online. Settings has a Save ID for using them on another device.</p></section>
 <section id=settings class="screen page" hidden><div class=bar><button class=back></button><div><h2 tabindex=-1>Settings</h2></div></div>
 <label class=row><span>Ask before replacing a board<small>When you choose New during a Classic puzzle</small></span><input type=checkbox id=confirm></label>
 <label class=row id=vibration><span>Vibrate on tap</span><input type=checkbox id=vibrate></label>
-<h3>Saved on this device</h3>
-<div class=row><span>Unfinished boards<small id=unfinished></small></span><button id=clearboards class=danger>Clear</button></div>
+<h3>Online save</h3>
+<div class=row><span>Scores and stats<small id=syncnote role=status></small></span><button id=syncnow>Sync now</button></div>
+<div id=saveid><div class=row><span>Your Save ID<small class=mono id=myid></small></span><button id=copyid>Copy</button></div>
+<p class=note>To share scores between devices, copy this ID and enter it on the other device. Keep it private, as anyone with it can load your scores.</p>
+<form id=join><input id=joinid aria-label="Save ID from another device" placeholder="Save ID from another device" autocomplete=off autocapitalize=off spellcheck=false><button>Load</button></form><p id=joinnote class=note role=status></p></div>
+<h3>Your data</h3>
+<div class=row><span>Unfinished boards on this device<small id=unfinished></small></span><button id=clearboards class=danger>Clear</button></div>
 <div class=row><span>Scores<small>Best moves, pack progress and daily results</small></span><button id=clearscores class=danger>Reset</button></div>
 <h3>About</h3><div class=row><span>Version</span><span id=version></span></div><p style="margin-top:12px">Buttons to Zero was first made for BlackBerry 10 in 2013 and rebuilt for the web.</p></section>
 </main>
+<div id=update role=status hidden><span>A new version is ready.</span><button id=later>Later</button><button id=updatenow class=primary>Update</button></div>
 <dialog id=modal><h2></h2><p></p><div id=actions></div></dialog>
 <script>
-const version='2.0.0'
+const version='2.1.0'
 const $=id=>document.getElementById(id),grid=$('grid'),modal=$('modal')
 const names='Obvious Basic Simple Easy Average Tough Hard Painful Insane'.split(' ')
 // level is the difficulty chosen on Home. mode, d and number describe the current or most recent puzzle.
 let level=0,mode=0,d=0,number=0,key,date,start,plan,board,stack,moves,marked,won,scores={},offline=false
 const minimum=l=>3*(l+1)
+const whole=(v,low,high)=>Number.isInteger(v)&&v>=low&&v<=high
 const storageKey='btz.classic.v1'
 try{scores=JSON.parse(localStorage.getItem(storageKey))||{}}catch{offline=true}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(scores))}catch{offline=true}}
+// The online save. resets counts score resets, so another device cannot bring old scores back.
+const syncKey='btz.sync.v1',isId=v=>/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v)
+const cloud={id:'',resets:0,synced:0}
+try{const saved=JSON.parse(localStorage.getItem(syncKey))||{};if(isId(saved.id)&&whole(saved.resets,0,1e6))Object.assign(cloud,{id:saved.id,resets:saved.resets,synced:Number(saved.synced)||0})}catch{}
+function saveCloud(){try{localStorage.setItem(syncKey,JSON.stringify(cloud))}catch{offline=true}}
+if(!cloud.id){
+ const h=[...crypto.getRandomValues(new Uint8Array(16))].map((v,i)=>(i===6?v&15|64:i===8?v&63|128:v).toString(16).padStart(2,'0')).join('')
+ cloud.id=[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');saveCloud()
+}
 const settingsKey='btz.settings.v1',settings={confirm:true,vibrate:false}
 try{const saved=JSON.parse(localStorage.getItem(settingsKey))||{};for(const k in settings)if(typeof saved[k]==='boolean')settings[k]=saved[k]}catch{}
 // Unfinished boards live apart from scores: {level,mode,d,number,boards:{key:{start,stack,moves,marked}}}.
 const boardsKey='btz.boards.v1'
 let boards={}
-const whole=(v,low,high)=>Number.isInteger(v)&&v>=low&&v<=high
 try{
  const saved=JSON.parse(localStorage.getItem(boardsKey))||{}
  if(whole(saved.mode,0,2))mode=saved.mode
@@ -185,7 +208,7 @@ function play(i){
  won=board.every(v=>!v)
  if(won){
  const record=!scores[key]||moves<scores[key]
- if(record){scores[key]=moves;save()}
+ if(record){scores[key]=moves;save();syncSoon()}
  const replay=['Replay',()=>reset()],finish=['Home',home]
  const next=mode===0?['New puzzle',()=>fresh()]:mode===2||number===9&&d===8?null:[number===9?'Next pack':'Next puzzle',()=>{if(++number===10){number=0;level=++d}fresh()}]
  show(moves===minimum(d)?'Perfect!':'All zeros!',names[d]+' solved in '+count(moves,'move')+'. Minimum '+minimum(d)+'.'+(record?' New best!':'')+(mode===1?'\n'+completed(d)+' of 10 solved in this pack.':''),
@@ -215,19 +238,97 @@ function fresh(restart=false){
 }
 function open(m,l,n=0){mode=m;d=l;number=n;start=undefined;go('play')}
 
+// Online save. Only scores are sent, under the Save ID. The server keeps the lowest score for each puzzle.
+const canSync=()=>location.protocol!=='file:'&&!offline
+const api=()=>new URL('btz-save.php',location.origin+location.pathname).href
+let syncing=null,syncTimer=0,syncFailed=false
+const request=(url,options)=>fetch(url,{cache:'no-store',signal:AbortSignal.timeout?.(8000),...options}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})
+function merge(from){for(const k in from)if(/^(classic:[0-8]|pack:[0-8]:[0-9]|day:\d{4}-\d\d-\d\d)$/.test(k)&&whole(from[k],3,1e5)&&!(scores[k]<=from[k]))scores[k]=from[k]}
+async function upload(){
+ const {id,resets}=cloud
+ try{
+ const got=await request(api(),{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({id,resets,scores})})
+ if(id!==cloud.id||resets!==cloud.resets){syncSoon();return false}
+ if(!got||!whole(got.resets,resets,1e6))throw Error('reply')
+ if(got.resets>resets){scores={};cloud.resets=got.resets}
+ merge(got.scores);save();cloud.synced=Date.now();saveCloud();syncFailed=false
+ }catch{syncFailed=true}
+ refresh();return !syncFailed
+}
+function sync(){
+ clearTimeout(syncTimer);syncTimer=0
+ if(!canSync())return Promise.resolve(false)
+ return syncing??=upload().finally(()=>{syncing=null})
+}
+// Results wait a moment, and wait for any upload under way, so the latest scores are always sent.
+function syncSoon(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncing?syncSoon():sync(),1200)}
+function refresh(){
+ const name=showing()
+ if(name==='play')$('best').textContent=scores[key]??'\u2013'
+ else if(name!=='help')screens[name]()
+}
+function syncStatus(){
+ if(location.protocol==='file:')return 'Only available on the website'
+ if(offline)return 'Storage is blocked in this browser'
+ if(syncFailed)return 'Couldn\u2019t reach the server. Will try again.'
+ return cloud.synced?'Saved online '+new Date(cloud.synced).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not saved online yet'
+}
+async function join(text){
+ const id=text.trim().toLowerCase(),note=t=>$('joinnote').textContent=t
+ if(!isId(id))return note('That doesn\u2019t look like a Save ID. Copy the whole ID from the other device.')
+ if(id===cloud.id)return note('This device already uses that Save ID.')
+ note('Loading\u2026')
+ let got;try{got=await request(api()+'?id='+id)}catch{return note('Couldn\u2019t reach the server. Try again when you\u2019re online.')}
+ if(!got||!whole(got.resets,0,1e6))return note('No scores found for that ID. Finish a puzzle on the other device first.')
+ Object.assign(cloud,{id,resets:got.resets,synced:0});merge(got.scores);save();saveCloud();$('joinid').value=''
+ note('Loaded. Both devices now share scores, keeping the better result for each puzzle.')
+ drawSettings();syncSoon()
+}
+
+// Updates. Each deploy stamps a build ID into the page, and open copies compare theirs with the server's.
+const stamp=name=>{const v=document.querySelector('meta[name='+name+']').content;return v.startsWith('__')?'':v}
+const build=stamp('build'),built=stamp('built')
+let newBuild='',lastCheck=0,postponed=false
+async function checkForUpdate(){
+ if(!build||location.protocol==='file:'||newBuild||Date.now()-lastCheck<30000)return
+ lastCheck=Date.now()
+ try{
+ const r=await fetch(location.pathname+'?check='+lastCheck,{cache:'no-store',signal:AbortSignal.timeout?.(8000)})
+ const found=r.ok&&(await r.text()).match(/<meta name=build content="([0-9a-f]{7,40})"/)
+ if(found&&found[1]!==build){newBuild=found[1];offerUpdate()}
+ }catch{}
+}
+const tried=()=>new URLSearchParams(location.search).get('v')===newBuild
+// Home has nothing to interrupt, so it updates by itself. Elsewhere, or if that did not work, ask.
+function offerUpdate(){
+ if(!newBuild)return
+ if(showing()==='home'&&!tried())return applyUpdate()
+ $('update').hidden=postponed
+}
+// The new address gets past any cached copy. Boards are already saved, so nothing is lost.
+function applyUpdate(){if(tried())location.reload();else location.replace(location.pathname+'?v='+newBuild+location.hash)}
+$('updatenow').onclick=applyUpdate
+$('later').onclick=()=>{postponed=true;$('update').hidden=true}
+
 // Screens. Each has a hash, so the browser or phone back button moves between them.
 const screens={home:drawHome,play:()=>start?draw():fresh(),packs:drawPacks,stats:drawStats,help(){},settings:drawSettings}
+const showing=()=>Object.keys(screens).find(s=>!$(s).hidden)
 const depth=()=>history.state?.depth||0
 function render(name){
  if(modal.open)modal.close()
  for(const s in screens)$(s).hidden=s!==name
- screens[name]();scrollTo(0,0);$(name).querySelector('h2')?.focus()
+ screens[name]();scrollTo(0,0);$(name).querySelector('h2')?.focus();offerUpdate()
 }
 function go(name){try{history.pushState({depth:depth()+1},'','#'+name)}catch{}render(name)}
 function home(){if(depth())history.go(-depth());else{try{history.replaceState(null,'','#home')}catch{}render('home')}}
 const current=()=>{const name=location.hash.slice(1);return Object.hasOwn(screens,name)?name:'home'}
 onpopstate=()=>render(current())
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').hidden)drawHome()})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(syncTimer)sync();return}
+ if(showing()==='home')drawHome()
+ checkForUpdate();sync()
+})
+addEventListener('online',()=>{checkForUpdate();sync()})
 
 function drawHome(){
  const date=today(),l=dailyLevel(date),note=(id,text)=>$(id).querySelector('small').textContent=text,going=n=>n?'In progress, '+count(n,'move'):''
@@ -256,7 +357,7 @@ function drawStats(){
  const perfect=Object.entries(scores).filter(([k,v])=>{const [kind,a]=k.split(':');return kind==='pack'&&v===minimum(+a)||kind==='day'&&v===minimum(dailyLevel(a))}).length
  $('totals').replaceChildren(...[[packed+' of 90','pack puzzles solved'],[perfect,'Perfect in Packs and Daily'],[count(streak,'day'),'current Daily streak'],[days.length,'Daily puzzles solved']].map(([n,text])=>{const box=document.createElement('div'),a=document.createElement('strong'),b=document.createElement('span');a.textContent=n;b.textContent=text;box.append(a,b);return box}))
  $('records').replaceChildren(...names.map((name,i)=>{const row=document.createElement('tr');[name,minimum(i),scores['classic:'+i]??'\u2013',completed(i)+'/10'].forEach((v,j)=>{const cell=document.createElement(j?'td':'th');if(!j)cell.scope='row';cell.textContent=v;row.append(cell)});return row}))
- $('storage').textContent=offline?'Storage is blocked, so scores last for this session only.':''
+ $('storage').textContent=offline?'Storage is blocked, so scores last for this session only.':syncStatus()
 }
 function drawSettings(){
  prune()
@@ -264,6 +365,7 @@ function drawSettings(){
  $('vibration').hidden=!navigator.vibrate
  const n=Object.values(boards).filter(b=>b&&b.moves>0).length
  $('unfinished').textContent=n?count(n,'puzzle')+' in progress':'None in progress'
+ $('syncnote').textContent=syncStatus();$('syncnow').disabled=!canSync();$('saveid').hidden=!canSync();$('myid').textContent=cloud.id
  $('clearboards').disabled=!n;$('clearscores').disabled=!Object.keys(scores).length
 }
 
@@ -281,11 +383,18 @@ $('restart').onclick=()=>reset()
 $('fresh').onclick=()=>moves&&!won&&settings.confirm?show('Start a new puzzle?','This replaces your current board, which can\u2019t be brought back.',['New puzzle',()=>fresh(true)],['Keep playing']):fresh(true)
 for(const k in settings)$(k).onchange=e=>{settings[k]=e.target.checked;try{localStorage.setItem(settingsKey,JSON.stringify(settings))}catch{}}
 $('clearboards').onclick=()=>show('Clear unfinished boards?','Every puzzle in progress will be lost. Your scores are kept.',['Keep boards'],['Clear boards',()=>{boards={};start=undefined;store();drawSettings()}])
-$('clearscores').onclick=()=>show('Reset scores?','This clears all best scores, pack progress and daily results on this device.',['Keep scores'],['Reset scores',()=>{scores={};save();drawSettings()}])
-$('version').textContent=version
+$('clearscores').onclick=()=>show('Reset scores?','This clears all best scores, pack progress and daily results, here and online, on every device that shares your Save ID.',['Keep scores'],['Reset scores',()=>{scores={};cloud.resets++;save();saveCloud();drawSettings();syncSoon()}])
+$('syncnow').onclick=()=>{$('syncnote').textContent='Syncing\u2026';sync()}
+$('copyid').onclick=async()=>{let done=true;try{await navigator.clipboard.writeText(cloud.id)}catch{done=false;getSelection().selectAllChildren($('myid'))}
+ $('copyid').textContent=done?'Copied':'Selected';setTimeout(()=>$('copyid').textContent='Copy',1800)}
+$('join').onsubmit=e=>{e.preventDefault();join($('joinid').value)}
+$('version').textContent=version+(build?' \u00b7 build '+build+(built?' \u00b7 '+shortDate(built):''):' \u00b7 local copy')
 for(const [id,values] of [['before',[0,2,0,1,3,2,0,1,0]],['after',[0,1,0,0,2,1,0,0,0]]])values.forEach((v,i)=>{const b=document.createElement('b');b.textContent=b.dataset.v=v;if(id==='before'&&i===4)b.className='hint';$(id).append(b)})
 for(let i=0;i<36;i++){let b=document.createElement('button');b.className='tile';b.onclick=()=>play(i);grid.append(b)}
+// Tidy the address once an update has loaded.
+if(build&&new URLSearchParams(location.search).get('v')===build)try{history.replaceState(history.state,'',location.pathname+location.hash)}catch{}
 // Put Home underneath when a page is opened directly on another screen, so Back leads there.
 {const name=current();if(name!=='home'&&!depth())try{history.replaceState(null,'','#home');history.pushState({depth:1},'','#'+name)}catch{}
 render(name)}
+sync();setTimeout(checkForUpdate,1500);setInterval(checkForUpdate,600000)
 </script></html>

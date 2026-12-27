@@ -32,7 +32,7 @@ await p.click('#menu [data-go=stats]');assert.deepEqual(await p.locator('#totals
 await p.click('#go2');await solve();await p.click('#actions button:nth-child(1)');await at('home');await p.click('#menu [data-go=stats]');assert.deepEqual(await p.locator('#totals strong').allTextContents(),['4 of 90','5','3 days','4']);await back()
 
 // Settings persist, and each clear affects only its own data.
-await p.click('#menu [data-go=settings]');assert.match(await p.textContent('#version'),/^\d+\.\d+\.\d+$/)
+await p.click('#menu [data-go=settings]');assert.match(await p.textContent('#version'),/^\d+\.\d+\.\d+ · local copy$/)
 await p.click('#confirm');await p.reload();assert.equal(await p.isChecked('#confirm'),false)
 await p.click('#clearboards');await p.click('#actions .alt');assert(await p.isDisabled('#clearboards'));assert(await p.isEnabled('#clearscores'))
 await p.click('#clearscores');await p.click('#actions .primary');assert(await p.isEnabled('#clearscores'))

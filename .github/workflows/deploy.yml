@@ -20,11 +20,15 @@ jobs:
     - name: Get latest code
       uses: actions/checkout@v4
 
-    # Publish only the game. Notes, tests and the prototype stay off the website
+    # Publish only the game and its save script. Notes, tests and the prototype stay
+    # off the website. The build ID tells open copies of the game that an update is ready
     - name: Prepare site
       run: |
         mkdir site
         cp ButtonsToZeroClassic.html site/index.html
+        cp btz-save.php .htaccess site/
+        sed -i "s/__BUILD__/${GITHUB_SHA::7}/; s/__BUILT__/$(date -u +%Y-%m-%d)/" site/index.html
+        grep -q "name=build content=\"${GITHUB_SHA::7}\"" site/index.html
 
     - name: Sync files to server
       uses: SamKirkland/FTP-Deploy-Action@v4.3.5

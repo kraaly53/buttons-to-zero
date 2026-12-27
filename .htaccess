@@ -1,0 +1,7 @@
+# Always ask the server for the current page, so a new version shows up straight away.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html?$">
+    Header set Cache-Control "no-cache, must-revalidate"
+    Header unset Expires
+  </FilesMatch>
+</IfModule>
